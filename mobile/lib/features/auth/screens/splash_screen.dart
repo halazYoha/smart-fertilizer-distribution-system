@@ -62,7 +62,6 @@ class _SplashScreenState extends State<SplashScreen>
 
     _controller.forward();
 
-    // Animate loading dots
     Future.doWhile(() async {
       await Future.delayed(const Duration(milliseconds: 400));
       if (!mounted) return false;
@@ -70,8 +69,7 @@ class _SplashScreenState extends State<SplashScreen>
       return true;
     });
 
-    // Navigate to login after delay
-    Future.delayed(const Duration(seconds: 3), () {
+    Future.delayed(const Duration(seconds: 6), () {
       if (mounted) context.go(AppRoutes.login);
     });
   }
@@ -89,7 +87,6 @@ class _SplashScreenState extends State<SplashScreen>
       body: SafeArea(
         child: Column(
           children: [
-            // ── Main content (logo + title) ──────────────
             Expanded(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
