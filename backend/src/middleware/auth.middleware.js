@@ -18,10 +18,11 @@ exports.protect = async (req, res, next) => {
   const token = authHeader.split(' ')[1];
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    const [user] = await db('users')
-      .where({ id: decoded.id, is_active: true })
-      .select('id', 'full_name', 'role', 'farmer_id')
-      .limit(1);
+    const user = await db('users as u')
+      .join('roles as r', 'u.role_id', 'r.id')
+      .where({ 'u.id': decoded.id, 'u.is_active': true })
+      .select('u.id', 'u.first_name', 'u.last_name', 'r.name as role')
+      .first();
 
     if (!user) return next(new ApiError('User no longer exists or is inactive.', 401));
 

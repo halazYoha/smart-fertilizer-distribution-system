@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sfds_mobile/core/theme/app_theme.dart';
+import 'package:sfds_mobile/features/auth/providers/auth_provider.dart';
+import 'package:sfds_mobile/core/constants/user_roles.dart';
 import 'package:sfds_mobile/routes/app_router.dart';
 
-class SplashScreen extends StatefulWidget {
+class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
   @override
-  State<SplashScreen> createState() => _SplashScreenState();
+  ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen>
+class _SplashScreenState extends ConsumerState<SplashScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _logoScale;
@@ -62,6 +65,7 @@ class _SplashScreenState extends State<SplashScreen>
 
     _controller.forward();
 
+    // Animate loading dots
     Future.doWhile(() async {
       await Future.delayed(const Duration(milliseconds: 400));
       if (!mounted) return false;
@@ -69,8 +73,22 @@ class _SplashScreenState extends State<SplashScreen>
       return true;
     });
 
-    Future.delayed(const Duration(seconds: 6), () {
-      if (mounted) context.go(AppRoutes.login);
+    // Give animations time to play, then check auth
+    Future.delayed(const Duration(seconds: 2), () async {
+      if (!mounted) return;
+      await ref.read(authProvider.notifier).checkAuthStatus();
+      if (!mounted) return;
+      final authState = ref.read(authProvider);
+      if (authState is AuthAuthenticated) {
+        try {
+          final route = UserRole.dashboardRoute(authState.user.role);
+          context.go(route);
+        } catch (_) {
+          context.go(AppRoutes.unauthorized);
+        }
+      } else {
+        context.go(AppRoutes.login);
+      }
     });
   }
 

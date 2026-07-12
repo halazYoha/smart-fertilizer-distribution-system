@@ -15,7 +15,7 @@ const { errorHandler, notFound } = require('./middleware/error.middleware');
 const db         = require('./config/db');
 
 // ── Route imports ─────────────────────────────────────────────
-const authRoutes         = require('./routes/auth.routes');
+const authRoutes         = require('./auth/auth.routes');
 const farmerRoutes       = require('./routes/farmer.routes');
 const seasonRoutes       = require('./routes/season.routes');
 const estimationRoutes   = require('./routes/estimation.routes');
